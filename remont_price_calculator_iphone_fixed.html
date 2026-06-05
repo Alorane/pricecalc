@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Калькулятор цены ремонта</title>
+  <style>
+    :root {
+      --bg: #0e1117;
+      --card: #171b24;
+      --card2: #11151d;
+      --text: #f4f6fb;
+      --muted: #9aa4b5;
+      --border: #2b3240;
+      --input: #0d1118;
+      --accent: #7ab7ff;
+      --good: #32d583;
+      --bad: #ff6b6b;
+      --warn: #fdb022;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 14px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .wrap {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      line-height: 1.15;
+    }
+
+    .sub {
+      color: var(--muted);
+      line-height: 1.4;
+      margin-bottom: 16px;
+      font-size: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 32px rgba(0,0,0,.24);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .grid { grid-template-columns: 1fr; }
+      body { padding: 12px; }
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    input, select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: var(--input);
+      color: var(--text);
+      padding: 12px;
+      font-size: 17px;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    select {
+      background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+      background-position: calc(100% - 20px) 19px, calc(100% - 15px) 19px;
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+    }
+
+    input:focus, select:focus { border-color: var(--accent); }
+
+    .readonly {
+      opacity: .85;
+      color: var(--muted);
+    }
+
+    .resultTop {
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .resultTop { grid-template-columns: 1fr; }
+    }
+
+    .bigResult {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .bigResult .name {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .bigResult .value {
+      font-size: 34px;
+      font-weight: 850;
+      line-height: 1.05;
+    }
+
+    .status {
+      margin-top: 10px;
+      font-size: 17px;
+      font-weight: 750;
+    }
+
+    .good { color: var(--good); }
+    .bad { color: var(--bad); }
+    .warn { color: var(--warn); }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .metrics { grid-template-columns: 1fr; }
+    }
+
+    .metric {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 12px;
+    }
+
+    .metric .name {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 5px;
+    }
+
+    .metric .value {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .line {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .line:last-child { border-bottom: 0; }
+
+    .line b {
+      color: var(--text);
+      font-size: 15px;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 13px;
+      padding: 12px 14px;
+      background: #252d3b;
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1px solid var(--border);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #07111f;
+      border: 0;
+    }
+
+    .formula {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .formula b { color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Калькулятор цены ремонта</h1>
+    <div class="sub">
+      Цена заказа, себестоимость, налог, мастер, приёмщик и финальная прибыль.
+    </div>
+
+    <div class="card">
+      <div class="grid">
+        <div>
+          <label>Розница / сумма заказа, ₽</label>
+          <input id="price" type="text" inputmode="decimal" value="8000">
+        </div>
+
+        <div>
+          <label>Себестоимость запчасти, ₽</label>
+          <input id="cost" type="text" inputmode="decimal" value="4500">
+        </div>
+
+        <div>
+          <label>Налог от суммы заказа, %</label>
+          <input id="taxRate" type="text" inputmode="decimal" value="11">
+        </div>
+
+        <div>
+          <label>Прочие расходы, ₽</label>
+          <input id="extra" type="text" inputmode="decimal" value="0">
+        </div>
+
+        <div>
+          <label>Расчёт мастера</label>
+          <select id="masterMode">
+            <option value="fixed">Фикс ₽</option>
+            <option value="percentProfit">% от прибыли до мастера</option>
+          </select>
+        </div>
+
+        <div>
+          <label>Мастер: фикс ₽ или процент %</label>
+          <input id="masterValue" type="text" inputmode="decimal" value="600">
+        </div>
+
+        <div>
+          <label>Вычет приёмщика с прибыли, %</label>
+          <input id="receiverRate" type="text" inputmode="decimal" value="6">
+        </div>
+
+        <div>
+          <label>Расшифровка приёмщика</label>
+          <input class="readonly" value="4% открытие + 2% закрытие" readonly>
+        </div>
+      </div>
+
+      <div class="buttons">
+        <button class="primary" id="calcBtn" type="button">Посчитать</button>
+        <button id="resetBtn" type="button">Сброс</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="resultTop">
+        <div class="bigResult">
+          <div class="name">Финальная чистая прибыль сервиса</div>
+          <div id="netProfit" class="value">0 ₽</div>
+          <div id="status" class="status"></div>
+        </div>
+
+        <div class="bigResult">
+          <div class="name">Маржа от суммы заказа</div>
+          <div id="margin" class="value">0%</div>
+          <div class="formula">Маржа = финальная чистая прибыль / сумма заказа</div>
+        </div>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <div class="name">Налог</div>
+          <div id="taxAmount" class="value">0 ₽</div>
+        </div>
+
+        <div class="metric">
+          <div class="name">Расходы на мастера</div>
+          <div id="masterAmount" class="value">0 ₽</div>
+        </div>
+
+        <div class="metric">
+          <div class="name">Прибыль до мастера</div>
+          <div id="profitBeforeMaster" class="value">0 ₽</div>
+        </div>
+
+        <div class="metric">
+          <div class="name">Прибыль после мастера</div>
+          <div id="profitAfterMaster" class="value">0 ₽</div>
+        </div>
+
+        <div class="metric">
+          <div class="name">Приёмщик</div>
+          <div id="receiverAmount" class="value">0 ₽</div>
+        </div>
+
+        <div class="metric">
+          <div class="name">Наценка к себестоимости</div>
+          <div id="markup" class="value">0%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="line">
+        <span>Сумма заказа</span>
+        <b id="breakPrice">0 ₽</b>
+      </div>
+      <div class="line">
+        <span>Минус налог</span>
+        <b id="breakTax">0 ₽</b>
+      </div>
+      <div class="line">
+        <span>Минус себестоимость</span>
+        <b id="breakCost">0 ₽</b>
+      </div>
+      <div class="line">
+        <span>Минус прочие расходы</span>
+        <b id="breakExtra">0 ₽</b>
+      </div>
+      <div class="line">
+        <span>Минус мастер</span>
+        <b id="breakMaster">0 ₽</b>
+      </div>
+      <div class="line">
+        <span>Минус приёмщик</span>
+        <b id="breakReceiver">0 ₽</b>
+      </div>
+      <div class="line">
+        <span>Итог</span>
+        <b id="breakNet">0 ₽</b>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="formula">
+        <b>Формула:</b><br>
+        Прибыль до мастера = сумма заказа − налог − себестоимость − прочие расходы.<br>
+        Мастер = фикс ₽ или % от прибыли до мастера.<br>
+        Приёмщик = % от прибыли после мастера.<br>
+        Финальная прибыль = прибыль после мастера − приёмщик.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function parseNum(id) {
+      var el = document.getElementById(id);
+      if (!el) return 0;
+      var s = String(el.value || "0");
+      s = s.replace(/\s/g, "").replace(",", ".");
+      var n = Number(s);
+      return isNaN(n) ? 0 : n;
+    }
+
+    function rub(n) {
+      if (!isFinite(n)) return "0 ₽";
+      var rounded = Math.round(n);
+      try {
+        return rounded.toLocaleString("ru-RU") + " ₽";
+      } catch(e) {
+        return String(rounded).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " ₽";
+      }
+    }
+
+    function percent(n) {
+      if (!isFinite(n)) return "0%";
+      return n.toFixed(1).replace(".", ",") + "%";
+    }
+
+    function setText(id, value) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = value;
+    }
+
+    function calc() {
+      var price = parseNum("price");
+      var cost = parseNum("cost");
+      var taxRate = parseNum("taxRate") / 100;
+      var extra = parseNum("extra");
+      var masterMode = document.getElementById("masterMode").value;
+      var masterValue = parseNum("masterValue");
+      var receiverRate = parseNum("receiverRate") / 100;
+
+      var taxAmount = price * taxRate;
+      var profitBeforeMaster = price - taxAmount - cost - extra;
+
+      var masterAmount = 0;
+      if (masterMode === "fixed") {
+        masterAmount = masterValue;
+      } else {
+        masterAmount = profitBeforeMaster * (masterValue / 100);
+      }
+
+      var profitAfterMaster = profitBeforeMaster - masterAmount;
+      var receiverAmount = profitAfterMaster * receiverRate;
+      var netProfit = profitAfterMaster - receiverAmount;
+
+      var margin = price > 0 ? (netProfit / price) * 100 : 0;
+      var markup = cost > 0 ? (netProfit / cost) * 100 : 0;
+
+      setText("netProfit", rub(netProfit));
+      setText("margin", percent(margin));
+      setText("taxAmount", rub(taxAmount));
+      setText("masterAmount", rub(masterAmount));
+      setText("profitBeforeMaster", rub(profitBeforeMaster));
+      setText("profitAfterMaster", rub(profitAfterMaster));
+      setText("receiverAmount", rub(receiverAmount));
+      setText("markup", percent(markup));
+
+      setText("breakPrice", rub(price));
+      setText("breakTax", "-" + rub(taxAmount));
+      setText("breakCost", "-" + rub(cost));
+      setText("breakExtra", "-" + rub(extra));
+      setText("breakMaster", "-" + rub(masterAmount));
+      setText("breakReceiver", "-" + rub(receiverAmount));
+      setText("breakNet", rub(netProfit));
+
+      var status = document.getElementById("status");
+      var profitEl = document.getElementById("netProfit");
+
+      if (netProfit < 0) {
+        status.textContent = "Минус";
+        status.className = "status bad";
+        profitEl.className = "value bad";
+      } else if (Math.round(netProfit) === 0) {
+        status.textContent = "В ноль";
+        status.className = "status warn";
+        profitEl.className = "value warn";
+      } else {
+        status.textContent = "Плюс";
+        status.className = "status good";
+        profitEl.className = "value good";
+      }
+    }
+
+    function resetCalc() {
+      document.getElementById("price").value = "8000";
+      document.getElementById("cost").value = "4500";
+      document.getElementById("taxRate").value = "11";
+      document.getElementById("extra").value = "0";
+      document.getElementById("masterMode").value = "fixed";
+      document.getElementById("masterValue").value = "600";
+      document.getElementById("receiverRate").value = "6";
+      calc();
+    }
+
+    function bind() {
+      var ids = ["price", "cost", "taxRate", "extra", "masterValue", "receiverRate"];
+      for (var i = 0; i < ids.length; i++) {
+        var el = document.getElementById(ids[i]);
+        el.addEventListener("input", calc, false);
+        el.addEventListener("change", calc, false);
+        el.addEventListener("keyup", calc, false);
+      }
+
+      document.getElementById("masterMode").addEventListener("change", calc, false);
+      document.getElementById("calcBtn").addEventListener("click", calc, false);
+      document.getElementById("resetBtn").addEventListener("click", resetCalc, false);
+
+      calc();
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", bind, false);
+    } else {
+      bind();
+    }
+  </script>
+</body>
+</html>
